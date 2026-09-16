@@ -1,0 +1,5 @@
+Subject: Payment follow-up
+
+Contoso Services received invoice INV-1042 from Northwind Research on 2026-02-14. The payment amount due is 1840.50 USD and the account owner is Mira Stone.
+
+Please review the attached agreement notes before the Friday operations sync.

@@ -1,0 +1,25 @@
+{
+  "rules": [
+    {
+      "label": "invoice",
+      "keywords": ["invoice", "payment", "subtotal", "tax", "amount due"],
+      "weight": 4
+    },
+    {
+      "label": "contract",
+      "keywords": ["agreement", "party", "effective date", "termination", "governing law"],
+      "weight": 4
+    },
+    {
+      "label": "resume",
+      "keywords": ["experience", "education", "candidate", "skills", "employment"],
+      "weight": 3
+    },
+    {
+      "label": "support",
+      "keywords": ["ticket", "incident", "customer", "resolution", "priority"],
+      "weight": 3
+    }
+  ],
+  "default_label": "unknown"
+}

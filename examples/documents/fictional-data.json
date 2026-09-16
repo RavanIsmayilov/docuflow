@@ -1,0 +1,7 @@
+{
+  "case_id": "DF-2048",
+  "title": "Support incident resolution",
+  "priority": "medium",
+  "customer": "Fabrikam Labs",
+  "summary": "The customer reported delayed report exports. The operations team restored the queue and confirmed successful retries."
+}

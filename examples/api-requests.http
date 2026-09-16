@@ -1,0 +1,87 @@
+@base = http://localhost:8000
+@access = replace-access-token
+@workspace = replace-workspace-id
+@document = replace-document-id
+@pipeline = replace-pipeline-id
+@job = replace-job-id
+
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "owner@example.com",
+  "password": "change-me-please",
+  "display_name": "Owner"
+}
+
+###
+
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "owner@example.com",
+  "password": "change-me-please"
+}
+
+###
+
+POST {{base}}/workspaces
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+{
+  "name": "Operations"
+}
+
+###
+
+POST {{base}}/workspaces/{{workspace}}/pipelines
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+< ./pipelines/basic.json
+
+###
+
+POST {{base}}/workspaces/{{workspace}}/documents/uploads
+Authorization: Bearer {{access}}
+Idempotency-Key: upload-fictional-note
+Content-Type: multipart/form-data; boundary=docuflow
+
+--docuflow
+Content-Disposition: form-data; name="title"
+
+Fictional Note
+--docuflow
+Content-Disposition: form-data; name="tags"
+
+notes,demo
+--docuflow
+Content-Disposition: form-data; name="file"; filename="fictional-note.txt"
+Content-Type: text/plain
+
+< ./documents/fictional-note.txt
+--docuflow--
+
+###
+
+POST {{base}}/workspaces/{{workspace}}/jobs
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+{
+  "document_id": "{{document}}",
+  "pipeline_id": "{{pipeline}}",
+  "priority": 50
+}
+
+###
+
+GET {{base}}/workspaces/{{workspace}}/jobs/{{job}}
+Authorization: Bearer {{access}}
+
+###
+
+GET {{base}}/workspaces/{{workspace}}/search?q=payment&limit=10
+Authorization: Bearer {{access}}

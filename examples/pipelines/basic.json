@@ -1,0 +1,34 @@
+{
+  "name": "basic-ingestion",
+  "description": "Extracts text, normalizes whitespace, detects entities, and emits a JSON summary.",
+  "failure_policy": "stop",
+  "steps": [
+    {
+      "name": "normalize",
+      "kind": "normalize_text",
+      "config": {}
+    },
+    {
+      "name": "whitespace",
+      "kind": "collapse_whitespace",
+      "config": {}
+    },
+    {
+      "name": "entities",
+      "kind": "detect_entities",
+      "config": {
+        "emails": true,
+        "phones": true,
+        "urls": true
+      }
+    },
+    {
+      "name": "summary",
+      "kind": "json_result",
+      "config": {
+        "include_text_preview": true,
+        "preview_chars": 1200
+      }
+    }
+  ]
+}
