@@ -1,6 +1,6 @@
 # DocuFlow
 
-DocuFlow is a FastAPI backend for storing, processing, and searching documents inside team workspaces. It handles authenticated uploads, keeps document versions, runs extraction pipelines in the background, and records audit events for important workspace actions.
+DocuFlow stores, processes, and searches documents inside team workspaces. A FastAPI backend and a separate worker do the work, and a React front end in `frontend/` shows it. The backend handles authenticated uploads, keeps document versions, runs extraction pipelines in the background, and records audit events for important workspace actions.
 
 The project is built around a common backend pattern: a request-facing API writes durable records to PostgreSQL, while a separate worker claims queued jobs and processes document content step by step. This keeps large document work away from normal API requests and makes failed jobs recoverable.
 
@@ -29,6 +29,8 @@ The project is built around a common backend pattern: a request-facing API write
 - Argon2
 - PyJWT
 - python-magic
+- React, TypeScript, Vite, Tailwind CSS
+- TanStack Router and TanStack Query
 
 ## Architecture
 
@@ -66,6 +68,13 @@ src/docuflow/
   services/       Document, audit, and retention services
   storage/        Local file storage
   uploads/        Upload validation and orchestration
+frontend/src/
+  api/            Typed client, session handling, queries
+  app/            Router, page shell, navigation
+  features/       Documents, search, upload, pipelines, jobs, activity
+  ui/             Shared components
+  lib/            Formatting, version diff, step names
+  demo/           In-browser API used by the demo build
 ```
 
 ## Setup
@@ -137,6 +146,32 @@ Open the API documentation:
 
 ```text
 http://127.0.0.1:8000/docs
+```
+
+## Front End
+
+The front end needs Node.js 22 or newer. With the API and the worker running:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Requests to `/api` go to `http://127.0.0.1:8000`; set `DOCUFLOW_API_URL` to use another address.
+
+The demo build runs without a backend. It answers API calls in the browser with sample documents:
+
+```bash
+npm run dev:demo
+npm run build:demo
+```
+
+Type check and tests:
+
+```bash
+npm run typecheck
+npm test
 ```
 
 ## API Areas
