@@ -26,19 +26,25 @@ async def create(body: JobInput, access: ProcessAccess, session: Session, reques
 
 
 async def list_jobs(access: ReadAccess, session: Session, state: JobState | None,
-                    limit: int, offset: int) -> dict[str, Any]:
-    statement = select(Job).where(Job.workspace_id == access.workspace_id)
+                    limit: int, offset: int, version_id: UUID | None = None) -> dict[str, Any]:
+    statement = select(Job, DocumentVersion.document_id, DocumentVersion.number, DocumentVersion.original_filename).join(
+        DocumentVersion, DocumentVersion.id == Job.version_id).where(Job.workspace_id == access.workspace_id)
+    if version_id:
+        statement = statement.where(Job.version_id == version_id)
     if state:
         statement = statement.where(Job.state == state.value)
     total = await session.scalar(select(func.count()).select_from(statement.subquery()))
-    jobs = (await session.scalars(statement.order_by(Job.created_at.desc(), Job.id).limit(limit).offset(offset))).all()
-    return {"items": [view(JobView, job) for job in jobs], "total": total, "limit": limit, "offset": offset}
+    rows = (await session.execute(statement.order_by(Job.created_at.desc(), Job.id).limit(limit).offset(offset))).all()
+    return {"items": [{**view(JobView, job), "document_id": str(document_id), "version_number": number,
+                       "filename": filename} for job, document_id, number, filename in rows],
+            "total": total, "limit": limit, "offset": offset}
 
 
 @router.get("", response_model=Page)
 async def listing(access: ReadAccess, session: Session, state: JobState | None = None,
+                  version_id: UUID | None = None,
                   limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)) -> dict[str, Any]:
-    return await list_jobs(access, session, state, limit, offset)
+    return await list_jobs(access, session, state, limit, offset, version_id)
 
 
 @router.get("/dead-letter", response_model=Page)

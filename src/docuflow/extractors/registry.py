@@ -2,7 +2,7 @@ import csv
 import io
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 from docx import Document as DocxDocument
 from openpyxl import load_workbook
@@ -49,9 +49,8 @@ def extract_docx(path: Path, settings: Settings) -> dict[str, Any]:
         for name in ("title", "subject", "author", "keywords", "category", "created", "modified")}}
 
 
-def extract_xlsx(path: Path, settings: Settings) -> dict[str, Any]:
-    validate_archive(path, "xlsx", settings)
-    workbook = load_workbook(path, read_only=True, data_only=False, keep_links=False)
+def read_workbook(stream: BinaryIO, settings: Settings) -> dict[str, Any]:
+    workbook = load_workbook(stream, read_only=True, data_only=False, keep_links=False)
     text = TextBuilder(settings.max_text_chars)
     count = 0
     sheets: list[dict[str, Any]] = []
@@ -71,6 +70,12 @@ def extract_xlsx(path: Path, settings: Settings) -> dict[str, Any]:
                              "title": workbook.properties.title, "creator": workbook.properties.creator}}
     finally:
         workbook.close()
+
+
+def extract_xlsx(path: Path, settings: Settings) -> dict[str, Any]:
+    validate_archive(path, "xlsx", settings)
+    with path.open("rb") as stream:
+        return read_workbook(stream, settings)
 
 
 def extract_structured(path: Path, extension: str, settings: Settings) -> dict[str, Any]:
