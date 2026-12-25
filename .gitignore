@@ -30,8 +30,8 @@ coverage.xml
 htmlcov/
 
 .local/
-var/
-storage/
+/var/
+/storage/
 tmp/
 logs/
 *.log
